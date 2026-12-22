@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "karrio-mailwoman"
+version = "0.1.0"
+description = "Karrio address validation plugin powered by self-hosted Mailwoman"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [
+    { name = "Teffen Ellis" },
+]
+keywords = ["karrio", "mailwoman", "address-validation", "geocoding", "logistics", "shipping"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = [
+    "karrio>=2025.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8",
+]
+
+[project.urls]
+Homepage = "https://mailwoman.dev"
+Repository = "https://github.com/mailwoman/karrio-mailwoman"
+Issues = "https://github.com/mailwoman/karrio-mailwoman/issues"
+
+[project.entry-points."karrio.plugins"]
+mailwoman = "karrio.plugins.mailwoman:METADATA"
+
+[tool.setuptools]
+zip-safe = false
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["karrio*"]
+exclude = ["tests*"]
+namespaces = true
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
