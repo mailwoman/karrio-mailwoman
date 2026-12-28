@@ -1,6 +1,6 @@
 # karrio-mailwoman
 
-Karrio address validation plugin (`service_type="LSP"`) powered by a self-hosted [Mailwoman](https://mailwoman.dev) HTTP server.
+Karrio address validation plugin (`service_type="LSP"`) powered by a self-hosted [Mailwoman](https://mailwoman.post) HTTP server.
 
 ## Features
 

@@ -22,7 +22,7 @@ METADATA = PluginMetadata(
     Mapper=Mapper,
     Proxy=Proxy,
     Settings=Settings,
-    website="https://mailwoman.dev",
+    website="https://mailwoman.post",
     documentation="https://github.com/mailwoman/karrio-mailwoman",
     system_config={
         "MAILWOMAN_URL": (

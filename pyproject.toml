@@ -34,7 +34,7 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://mailwoman.dev"
+Homepage = "https://mailwoman.post"
 Repository = "https://github.com/mailwoman/karrio-mailwoman"
 Issues = "https://github.com/mailwoman/karrio-mailwoman/issues"
 
