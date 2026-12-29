@@ -4,26 +4,47 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
 
 jobs:
-  lint-and-test:
+  verify:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.11", "3.12", "3.13"]
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
         with:
-          python-version: ${{ matrix.python-version }}
+          enable-cache: true
 
-      - name: Install package and dev dependencies
-        run: python -m pip install --upgrade pip && pip install -e ".[dev]"
+      - name: Install Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Verify lockfile is up to date
+        run: uv lock --check
+
+      - name: Sync locked dev environment
+        run: uv sync --frozen --group dev
 
       - name: Lint with ruff
-        run: ruff check .
+        run: uv run ruff check
+
+      - name: Check formatting with ruff
+        run: uv run ruff format --check
+
+      - name: Type-check with mypy
+        run: uv run mypy
+
+      - name: Security scan with bandit
+        run: uv run bandit -c pyproject.toml -r karrio
 
       - name: Run unit tests
-        run: pytest -v
+        run: uv run pytest -v

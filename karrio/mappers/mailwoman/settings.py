@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import attr
-
 import karrio.providers.mailwoman.utils as provider_utils
 
 

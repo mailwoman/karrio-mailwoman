@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import karrio.api.hooks as hooks
 import karrio.core.utils as utils
 from karrio.api.gateway import Gateway
 from karrio.core.metadata import PluginMetadata
-
 from karrio.mappers.mailwoman.mapper import Mapper
 from karrio.mappers.mailwoman.proxy import Proxy
 from karrio.mappers.mailwoman.settings import Settings
@@ -14,9 +15,7 @@ from karrio.mappers.mailwoman.settings import Settings
 METADATA = PluginMetadata(
     id="mailwoman",
     label="Mailwoman",
-    description=(
-        "Validate, standardize, and geocode postal addresses using a self-hosted Mailwoman server."
-    ),
+    description=("Validate, standardize, and geocode postal addresses using a self-hosted Mailwoman server."),
     status="production-ready",
     service_type="LSP",
     Mapper=Mapper,
@@ -40,7 +39,7 @@ METADATA = PluginMetadata(
 
 
 def create_gateway(
-    settings: Settings | dict | None = None,
+    settings: Settings | dict[str, Any] | None = None,
     *,
     tracer: utils.Tracer | None = None,
     cache: utils.Cache | None = None,

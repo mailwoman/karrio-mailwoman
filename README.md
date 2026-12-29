@@ -52,21 +52,25 @@ gateway = create_gateway(
     }
 )
 
-details, messages = karrio.Address.validate(
-    models.AddressValidationRequest(
-        address=models.Address(
-            address_line1="1600 Pennsylvania Ave NW",
-            city="Washington",
-            state_code="DC",
-            postal_code="20500",
-            country_code="US",
+details, messages = (
+    karrio.Address.validate(
+        models.AddressValidationRequest(
+            address=models.Address(
+                address_line1="1600 Pennsylvania Ave NW",
+                city="Washington",
+                state_code="DC",
+                postal_code="20500",
+                country_code="US",
+            )
         )
     )
-).from_(gateway).parse()
+    .from_(gateway)
+    .parse()
+)
 
-print(details.success)          # True
-print(details.complete_address) # Standardized Karrio Address
-print(details.meta)             # lat, lon, resolution_tier, epistemic_status, action, corrections
+print(details.success)  # True
+print(details.complete_address)  # Standardized Karrio Address
+print(details.meta)  # lat, lon, resolution_tier, epistemic_status, action, corrections
 ```
 
 To call `POST /standardize` for a single request, pass `options={"endpoint": "standardize"}` on `AddressValidationRequest` (or set `endpoint="standardize"` on `Settings`).

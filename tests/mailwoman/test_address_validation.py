@@ -10,7 +10,6 @@ import karrio.core.models as models
 import karrio.lib as lib
 import karrio.sdk as karrio
 import pytest
-
 from karrio.mappers.mailwoman import Settings
 from karrio.plugins.mailwoman import create_gateway
 from karrio.providers.mailwoman import (
@@ -197,10 +196,7 @@ def test_request_avoids_duplicate_street_number_and_suite() -> None:
     )
 
     serialized = address_validation_request(payload, settings).serialize()
-    assert (
-        serialized["body"]["address"]
-        == "1600 Pennsylvania Ave NW, Suite 100, Washington, DC, 20500, US"
-    )
+    assert serialized["body"]["address"] == "1600 Pennsylvania Ave NW, Suite 100, Washington, DC, 20500, US"
 
 
 def test_standardize_request_construction() -> None:

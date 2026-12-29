@@ -27,12 +27,6 @@ dependencies = [
     "karrio>=2025.1",
 ]
 
-[project.optional-dependencies]
-dev = [
-    "pytest>=8.0",
-    "ruff>=0.8",
-]
-
 [project.urls]
 Homepage = "https://mailwoman.post"
 Repository = "https://github.com/mailwoman/karrio-mailwoman"
@@ -40,6 +34,14 @@ Issues = "https://github.com/mailwoman/karrio-mailwoman/issues"
 
 [project.entry-points."karrio.plugins"]
 mailwoman = "karrio.plugins.mailwoman:METADATA"
+
+[dependency-groups]
+dev = [
+    "ruff==0.17.8",
+    "mypy>=2.5.0",
+    "bandit>=1.9.4",
+    "pytest>=9.2.0",
+]
 
 [tool.setuptools]
 zip-safe = false
@@ -50,12 +52,37 @@ include = ["karrio*"]
 exclude = ["tests*"]
 namespaces = true
 
-[tool.ruff]
-target-version = "py311"
-line-length = 100
-
-[tool.ruff.lint]
-select = ["E", "F", "I", "W", "UP", "B"]
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["karrio", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.mypy]
+python_version = "3.11"
+files = ["karrio"]
+namespace_packages = true
+explicit_package_bases = true
+strict = true
+# Karrio's base classes (Mapper, Proxy, Settings, AddressValidationDetails) come from
+# untyped external karrio.* SDK modules and resolve to Any under mypy.
+disallow_subclassing_any = false
+show_error_codes = true
+pretty = true
+warn_unused_configs = true
+
+[[tool.mypy.overrides]]
+module = ["karrio.api.*", "karrio.core", "karrio.core.*", "karrio.lib"]
+ignore_missing_imports = true
+
+[tool.bandit]
+targets = ["karrio"]

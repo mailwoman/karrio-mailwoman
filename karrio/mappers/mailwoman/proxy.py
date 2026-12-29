@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import karrio.api.proxy as proxy
 import karrio.lib as lib
-
 import karrio.mappers.mailwoman.settings as provider_settings
 
 
 class Proxy(proxy.Proxy):
     settings: provider_settings.Settings
 
-    def validate_address(self, request: lib.Serializable) -> lib.Deserializable[dict]:
+    def validate_address(self, request: lib.Serializable) -> lib.Deserializable[dict[str, Any]]:
         """Validate an address via Mailwoman `POST /geocode` or `POST /standardize`."""
         payload = request.serialize()
         endpoint = payload["endpoint"]

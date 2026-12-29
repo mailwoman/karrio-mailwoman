@@ -7,7 +7,6 @@ from typing import Any
 import attr
 import karrio.core.models as models
 import karrio.lib as lib
-
 import karrio.providers.mailwoman.utils as provider_utils
 
 FINE_RESOLUTION_TIERS = frozenset({"address_point", "interpolated"})
@@ -18,6 +17,10 @@ VALID_STANDARDIZATION_ACTIONS = frozenset({"ACCEPT", "FIX"})
 class MailwomanAddressValidationDetails(models.AddressValidationDetails):
     """AddressValidationDetails carrying Mailwoman coordinates, tier, and provenance in `meta`."""
 
+    carrier_name: str
+    carrier_id: str
+    success: bool
+    complete_address: models.Address | None = None
     meta: dict[str, Any] = attr.ib(factory=dict)
 
 
@@ -60,9 +63,7 @@ def address_validation_request(
 
     address_string = _format_address_string(address)
     if not address_string:
-        raise ValueError(
-            "At least one address field must be provided (address_line1, city, or postal_code)"
-        )
+        raise ValueError("At least one address field must be provided (address_line1, city, or postal_code)")
 
     endpoint = str(options.get("endpoint") or settings.endpoint or "geocode").strip().lower()
     if endpoint not in provider_utils.VALID_ENDPOINTS:
@@ -70,9 +71,7 @@ def address_validation_request(
         raise ValueError(f"Unsupported Mailwoman endpoint '{endpoint}'; expected one of: {allowed}")
 
     postal_standard = options.get("postal_standard", settings.postal_standard)
-    allow_osm = bool(
-        options.get("allow_osm_standardization", settings.allow_osm_standardization)
-    )
+    allow_osm = bool(options.get("allow_osm_standardization", settings.allow_osm_standardization))
     input_mode = options.get("input_mode")
 
     if endpoint == "standardize":
@@ -129,12 +128,7 @@ def _build_complete_address(
 
     house_number = components.get("house_number") or result.get("house_number")
     street = components.get("street") or result.get("street")
-    unit = (
-        components.get("unit")
-        or components.get("subpremise")
-        or components.get("level")
-        or result.get("unit")
-    )
+    unit = components.get("unit") or components.get("subpremise") or components.get("level") or result.get("unit")
     building = components.get("building")
     city = (
         components.get("locality")
@@ -143,11 +137,7 @@ def _build_complete_address(
         or components.get("dependent_locality")
         or result.get("dependent_locality")
     )
-    state_code = (
-        components.get("region")
-        or components.get("state")
-        or result.get("region")
-    )
+    state_code = components.get("region") or components.get("state") or result.get("region")
     postal_code = components.get("postcode") or result.get("postcode")
     country_code = result.get("countryCode") or components.get("country")
 
@@ -242,7 +232,7 @@ def _build_meta(
 
 
 def parse_address_validation_response(
-    response: lib.Deserializable[dict],
+    response: lib.Deserializable[dict[str, Any]],
     settings: provider_utils.Settings,
 ) -> tuple[models.AddressValidationDetails | None, list[models.Message]]:
     """Parse a Mailwoman `/geocode` or `/standardize` response into Karrio models."""
@@ -274,11 +264,7 @@ def parse_address_validation_response(
                 message=full_message,
                 code=code,
                 level="error",
-                details={
-                    k: v
-                    for k, v in result.items()
-                    if k in ("error", "detail", "http_status")
-                },
+                details={k: v for k, v in result.items() if k in ("error", "detail", "http_status")},
             )
         )
         return None, messages
@@ -295,11 +281,7 @@ def parse_address_validation_response(
                     models.Message(
                         carrier_name=settings.carrier_name,
                         carrier_id=settings.carrier_id,
-                        message=str(
-                            issue.get("message")
-                            or issue.get("code")
-                            or "Standardization issue"
-                        ),
+                        message=str(issue.get("message") or issue.get("code") or "Standardization issue"),
                         code=str(issue.get("code") or "standardization_issue"),
                         level="warning",
                         details=issue,

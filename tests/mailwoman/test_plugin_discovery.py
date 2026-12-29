@@ -6,7 +6,6 @@ import importlib.metadata
 
 import karrio.references as references
 from karrio.core.metadata import PluginMetadata
-
 from karrio.mappers.mailwoman import Mapper, Proxy, Settings
 from karrio.plugins.mailwoman import METADATA, create_gateway
 
